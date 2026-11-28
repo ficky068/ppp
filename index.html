@@ -4,7 +4,7 @@
 body{margin:0;background:#0A0A0A;color:#EDEDED;font-family:-apple-system,"PingFang TC","SF Pro Text","Microsoft JhengHei",sans-serif}
 .top{display:flex;justify-content:space-between;align-items:center;padding:20px 20px 6px}
 .logo{font-size:18px;font-weight:700;letter-spacing:.18em}.logo b{color:#D4AF37}
-.live{font-size:11px;color:#8A8A8A}
+.live{font-size:11px;color:#8A8A8A}.live.ok{color:#4CAF50}
 .topRight{display:flex;align-items:center;gap:10px}
 .roomPill{border:1px solid rgba(212,175,55,.5);border-radius:999px;padding:6px 12px;font-size:12px;color:#D4AF37}
 .menuBtn{width:40px;height:40px;border-radius:50%;background:transparent;border:1px solid rgba(212,175,55,.6);color:#D4AF37;font-size:20px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
@@ -22,66 +22,38 @@ button{border:none;border-radius:999px;padding:15px;font-size:15px;font-weight:7
 #menuSheet button.on{background:rgba(212,175,55,.15);color:#F5D67B}
 #menuSheet button + button{border-top:1px solid rgba(255,255,255,.08);border-radius:0}
 </style></head><body>
-<div class="top"><div><div class="logo">黑金 <b>積分</b></div><div class="live">● 在線 · BLACK GOLD</div></div><div class="topRight"><div class="roomPill">房間 <b id="roomTop">888888</b></div><button class="menuBtn" onclick="toggleMenu(event)">☰</button></div></div>
-
+<div class="top"><div><div class="logo">黑金 <b>積分</b></div><div class="live" id="connStatus">● 未加入房間 · BLACK GOLD</div></div><div class="topRight"><div class="roomPill">房間 <b id="roomTop">未加入</b></div><button class="menuBtn" onclick="toggleMenu(event)">☰</button></div></div>
 <div id="menuOverlay" onclick="closeMenu()"></div>
-<div id="menuSheet">
-<button class="on" onclick="goPage(1,this)">個人分數</button>
-<button onclick="goPage(2,this)">所有人總分</button>
-<button onclick="goPage(3,this)">設定</button>
-</div>
-
-<div id="p1"><div class="card"><div style="display:flex;justify-content:space-between"><span class="label">PLAYER</span><span class="label" id="meName">小明</span></div><div class="big" id="myTotal">120</div><div class="sub">總分 · TOTAL</div><div class="divider"></div><div class="label" style="margin-bottom:10px">我的每局積分</div><input id="wp" type="number" value="10"><div class="row"><button class="btnGold" onclick="chg(1)">贏 WIN +<span id="wl">10</span></button><button class="btnLine" onclick="chg(-1)">輸 LOSE -<span id="wl2">10</span></button></div><div class="divider"></div><div class="label">我是誰</div><input id="who" placeholder="打你個名，例如 小明" style="margin-top:10px;font-size:16px"></div><div class="sec">個人歷史</div><div style="margin:0 20px"><div id="hist"></div></div></div>
+<div id="menuSheet"><button class="on" onclick="goPage(1,this)">個人分數</button><button onclick="goPage(2,this)">所有人總分</button><button onclick="goPage(3,this)">設定</button></div>
+<div id="p1"><div class="card"><div style="display:flex;justify-content:space-between"><span class="label">PLAYER</span><span class="label" id="meName">未設定</span></div><div class="big" id="myTotal">0</div><div class="sub">總分 · TOTAL</div><div class="divider"></div><div class="label" style="margin-bottom:10px">我的每局積分</div><input id="wp" type="number" value="10"><div class="row"><button class="btnGold" onclick="chg(1)">贏 WIN +<span id="wl">10</span></button><button class="btnLine" onclick="chg(-1)">輸 LOSE -<span id="wl2">10</span></button></div><div class="divider"></div><div class="label">我是誰 · WHO AM I</div><input id="who" placeholder="打你個名，例如 阿陳" style="margin-top:10px;font-size:16px"><div class="hint" style="margin-top:8px">打完名會自動加入玩家列表。</div></div><div class="sec">個人歷史</div><div style="margin:0 20px"><div id="hist"></div></div></div>
 <div id="p2" class="hidden"><div class="card"><div class="label">所有人總分 · TOTAL</div><div style="font-size:44px;margin:12px 0"><b style="background:linear-gradient(180deg,#FFF3C4,#D4AF37);-webkit-background-clip:text;-webkit-text-fill-color:transparent" id="all">0</b></div><div id="warnTxt" style="font-size:12px;color:#FFB300;display:none">⚠️ 總分唔係 0，記得對數</div></div><div class="sec">排行榜 · RANKING</div><div style="margin:0 20px"><div id="rank"></div></div></div>
-<div id="p3" class="hidden"><div class="card"><div class="label">房間 · ROOM</div><div style="margin:12px 0">而家房間：<b style="color:#F5D67B" id="roomSet">888888</b></div><input id="roomInput" placeholder="輸入房間號，例如 123456" style="font-size:16px"><div class="row"><button class="btnGold" onclick="joinRoom()">加入房間</button><button class="btnLine" onclick="newRoom()">隨機新房間</button></div></div><div class="card"><div class="label">設定 · SETTINGS</div><input id="np" placeholder="輸入新玩家名" style="font-size:16px;margin-top:12px"><div class="row"><button class="btnGold" onclick="add()">新增玩家</button><button class="btnLine" onclick="ng()">開始新遊戲</button></div><div class="hint" style="margin-top:12px">開始新遊戲只歸零分數，歷史保留。</div></div><div class="sec">玩家列表</div><div style="margin:0 20px"><div id="plist"></div></div></div>
-
-<!-- 彈窗：淨係 pt + pd，冇確認掣、冇其他字 -->
-<div id="popup" onclick="closePopup()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:center;justify-content:center;z-index:100">
-  <div style="background:#111;border:1px solid #D4AF37;border-radius:16px;padding:28px 36px;text-align:center">
-    <div id="pt" style="color:#D4AF37;font-size:18px"></div>
-    <div id="pd" style="color:#D4AF37;font-size:48px;font-weight:bold;margin-top:8px"></div>
-  </div>
-</div>
-
+<div id="p3" class="hidden"><div class="card"><div class="label">房間 · ROOM</div><div style="margin:12px 0">而家房間：<b style="color:#F5D67B" id="roomSet">未加入</b></div><input id="roomInput" placeholder="輸入房間號，例如 123456" style="font-size:16px"><div class="row"><button class="btnGold" onclick="joinRoom()">加入房間</button><button class="btnLine" onclick="newRoom()">隨機新房間</button></div><div class="hint" style="margin-top:12px">所有人入同一個房號先會同步。未入房之前唔會同步。</div></div><div class="card"><div class="label">設定 · SETTINGS</div><div style="margin:14px 0 10px;font-size:14px">玩家管理</div><input id="np" placeholder="輸入新玩家名" style="font-size:16px"><div class="row"><button class="btnGold" onclick="add()">新增玩家</button><button class="btnLine" onclick="ng()">開始新遊戲</button></div><div class="hint" style="margin-top:12px">開始新遊戲只歸零分數，歷史保留，會同步俾全部人。</div></div><div class="sec">玩家列表 · 可逐個刪除</div><div style="margin:0 20px"><div id="plist"></div></div></div>
+<div id="popup" onclick="closePopup()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:center;justify-content:center;z-index:100"><div style="background:#111;border:1px solid #D4AF37;border-radius:16px;padding:28px 36px;text-align:center"><div id="pt" style="color:#D4AF37;font-size:18px"></div><div id="pd" style="color:#D4AF37;font-size:48px;font-weight:bold;margin-top:8px"></div></div></div>
 <script>
-let pls=JSON.parse(localStorage.getItem('pls')||'null')||[{n:'小明',t:120},{n:'玩家A',t:1280},{n:'玩家B',t:1050},{n:'玩家C',t:920}];
-let hist=JSON.parse(localStorage.getItem('hist')||'[]');let room=localStorage.getItem('room')||'888888';let me=localStorage.getItem('me')||'小明';
-document.getElementById('who').value=me;document.getElementById('meName').textContent=me;
-document.getElementById('who').oninput=e=>{me=e.target.value.trim()||'小明';localStorage.setItem('me',me);document.getElementById('meName').textContent=me;render()};
-function save(){localStorage.setItem('pls',JSON.stringify(pls));localStorage.setItem('hist',JSON.stringify(hist));localStorage.setItem('room',room)}
+// --- 冇預設：玩家 = 空，房間 = 空 ---
+let pls=[];let hist=[];let room='';let me='';
+let myId='u'+Math.random().toString(36).slice(2,9);let version=Date.now();let syncing=false;
+document.getElementById('who').value='';document.getElementById('meName').textContent='未設定';
+document.getElementById('who').oninput=e=>{me=e.target.value.trim();if(!me){document.getElementById('meName').textContent='未設定';return;}document.getElementById('meName').textContent=me;if(!pls.find(x=>x.n===me)){pls.push({n:me,t:0});render();pushCloud();}};
+function save(){}
+function setStatus(t,ok){let el=document.getElementById('connStatus');el.textContent='● '+t+' · BLACK GOLD';el.className='live'+(ok?' ok':'')}
 document.getElementById('wp').oninput=e=>{document.getElementById('wl').textContent=e.target.value;document.getElementById('wl2').textContent=e.target.value};
-function getPopupText(amount){
-  const v=Math.abs(amount);
-  if(amount>0){
-    if(v>=1&&v<=99)return'一齊贏';
-    if(v>=100&&v<=300)return'No bullshit, let’s go';
-    if(v>=301&&v<=499)return'索到嘔';
-    if(v>=500)return'On9';
-  }else{
-    if(v>=1&&v<=99)return'再講';
-    if(v>=100&&v<=300)return'球證睇左VAR,冇越位';
-    if(v>=301&&v<=499)return'IFC天台見';
-    if(v>=500)return'戒賭Day1';
-  }
-  return'';
-}
-function showPopup(amount){
-  document.getElementById('pt').textContent=getPopupText(amount);
-  document.getElementById('pd').textContent=(amount>0?'+':'−')+Math.abs(amount);
-  const p=document.getElementById('popup');
-  p.style.display='flex';
-  setTimeout(closePopup,1500);
-}
+function getPopupText(a){const v=Math.abs(a);if(a>0){if(v>=1&&v<=99)return'一齊贏';if(v>=100&&v<=300)return'No bullshit, let’s go';if(v>=301&&v<=499)return'索到嘔';if(v>=500)return'On9';}else{if(v>=1&&v<=99)return'再講';if(v>=100&&v<=300)return'球證睇左VAR,冇越位';if(v>=301&&v<=499)return'IFC天台見';if(v>=500)return'戒賭Day1';}return'';}
+function showPopup(a){document.getElementById('pt').textContent=getPopupText(a);document.getElementById('pd').textContent=(a>0?'+':'−')+Math.abs(a);document.getElementById('popup').style.display='flex';setTimeout(closePopup,1500);}
 function closePopup(){document.getElementById('popup').style.display='none'}
-function chg(dir){let p=parseInt(document.getElementById('wp').value||10);let d=dir*p;let idx=pls.findIndex(x=>x.n===me);if(idx<0){pls.push({n:me,t:0});idx=pls.length-1}pls[idx].t+=d;document.getElementById('myTotal').textContent=pls[idx].t;hist.unshift((d>0?'勝利 +'+d:'失敗 '+d)+' · '+me+' · '+new Date().toLocaleString('zh-HK'));save();render();showPopup(d)}
-function render(){let m=pls.find(x=>x.n===me);if(m)document.getElementById('myTotal').textContent=m.t;let all=pls.reduce((a,b)=>a+b.t,0);document.getElementById('all').textContent=all;document.getElementById('warnTxt').style.display=all!==0?'block':'none';document.getElementById('rank').innerHTML=[...pls].sort((a,b)=>b.t-a.t).map(x=>'<div class="item"><span>'+x.n+'</span><b>'+x.t+'</b></div>').join('');document.getElementById('hist').innerHTML=hist.slice(0,20).map(x=>'<div class="item"><span>'+x+'</span></div>').join('')||'<div class="hint">暫無紀錄</div>';document.getElementById('plist').innerHTML=pls.map((x,i)=>'<div class="item"><span>'+x.n+' - '+x.t+'</span><button class="del small" onclick="delP('+i+')">刪除</button></div>').join('');document.getElementById('roomTop').textContent=room;document.getElementById('roomSet').textContent=room}
+function cloudUrl(){return 'https://api.keyvalue.xyz/blackgold-v1-'+encodeURIComponent(room)+'/state';}
+async function pushCloud(){if(!room)return;version=Date.now();let data={pls,hist,version,by:myId};try{await fetch(cloudUrl(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(data)});setStatus('已連線 · 已同步',true);}catch(e){setStatus('同步失敗 · 重試中',false);}}
+async function pullCloud(){if(!room||syncing)return;syncing=true;try{let r=await fetch(cloudUrl()+'?t='+Date.now());if(r.ok){let txt=await r.text();if(txt&&txt!=='null'&&txt!=='Key not found'){let d=JSON.parse(txt);if(d&&d.version&&d.version>version&&d.by!==myId){version=d.version;if(d.pls)pls=d.pls;if(d.hist)hist=d.hist;render();setStatus('已連線 · 已同步',true);}else if(d&&d.version){setStatus('已連線 · 已同步',true);}}else{await pushCloud();}}}catch(e){setStatus('同步失敗 · 重試中',false);}syncing=false;}
+setInterval(pullCloud,1500);
+function chg(dir){if(!me)return alert('請先打你個名');if(!room)return alert('請先加入房間');let p=parseInt(document.getElementById('wp').value||10);let d=dir*p;let idx=pls.findIndex(x=>x.n===me);if(idx<0){pls.push({n:me,t:0});idx=pls.length-1}pls[idx].t+=d;hist.unshift((d>0?'勝利 +'+d:'失敗 '+d)+' · '+me+' · '+new Date().toLocaleString('zh-HK'));render();showPopup(d);pushCloud();}
+function render(){let m=pls.find(x=>x.n===me);document.getElementById('myTotal').textContent=m?m.t:0;let all=pls.reduce((a,b)=>a+b.t,0);document.getElementById('all').textContent=all;document.getElementById('warnTxt').style.display=all!==0?'block':'none';document.getElementById('rank').innerHTML=pls.length?[...pls].sort((a,b)=>b.t-a.t).map(x=>'<div class="item"><span>'+x.n+'</span><b>'+x.t+'</b></div>').join(''):'<div class="hint">暫無玩家，請去設定新增</div>';document.getElementById('hist').innerHTML=hist.slice(0,20).map(x=>'<div class="item"><span>'+x+'</span></div>').join('')||'<div class="hint">暫無紀錄</div>';document.getElementById('plist').innerHTML=pls.length?pls.map((x,i)=>'<div class="item"><span>'+x.n+' - '+x.t+'</span><button class="del small" onclick="delP('+i+')">刪除</button></div>').join(''):'<div class="hint">暫無玩家</div>';document.getElementById('roomTop').textContent=room||'未加入';document.getElementById('roomSet').textContent=room||'未加入';}
 function toggleMenu(e){e.stopPropagation();let s=document.getElementById('menuSheet');let o=document.getElementById('menuOverlay');let show=s.style.display!=='block';s.style.display=show?'block':'none';o.style.display=show?'block':'none'}
 function closeMenu(){document.getElementById('menuSheet').style.display='none';document.getElementById('menuOverlay').style.display='none'}
 function goPage(n,b){[1,2,3].forEach(i=>document.getElementById('p'+i).classList.toggle('hidden',i!==n));document.querySelectorAll('#menuSheet button').forEach(x=>x.classList.remove('on'));b.classList.add('on');closeMenu();window.scrollTo(0,0)}
-function add(){let v=document.getElementById('np').value.trim();if(!v)return;if(pls.find(x=>x.n===v))return alert('已經有呢個名');pls.push({n:v,t:0});document.getElementById('np').value='';save();render()}
-function delP(i){if(!confirm('確定刪除 '+pls[i].n+' ?'))return;pls.splice(i,1);save();render()}
-function ng(){if(!confirm('開始新遊戲？分數歸零，歷史保留'))return;pls.forEach(x=>x.t=0);save();render()}
-function joinRoom(){let v=document.getElementById('roomInput').value.trim();if(!v)return;room=v;save();render();alert('已加入房間 '+room)}
-function newRoom(){room=String(Math.floor(100000+Math.random()*900000));save();render()}
+function add(){let v=document.getElementById('np').value.trim();if(!v)return;if(pls.find(x=>x.n===v))return alert('已經有呢個名');pls.push({n:v,t:0});document.getElementById('np').value='';render();pushCloud();}
+function delP(i){if(!confirm('確定刪除 '+pls[i].n+' ?'))return;pls.splice(i,1);render();pushCloud();}
+function ng(){if(!confirm('開始新遊戲？分數歸零，歷史保留'))return;pls.forEach(x=>x.t=0);render();pushCloud();}
+function joinRoom(){let v=document.getElementById('roomInput').value.trim();if(!v)return;room=v;render();pullCloud();alert('已加入房間 '+room);}
+function newRoom(){room=String(Math.floor(100000+Math.random()*900000));render();pushCloud();alert('新房間：'+room+'，記得 Send 俾朋友入同一個房號');}
 render();
 </script></body></html>
